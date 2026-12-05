@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<main class="container py-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h1 class="text-center display-5 fw-bold mb-4">{{ tipopagina }}</h1>
+
+            <form method="GET" class="card card-body shadow-sm border-0 mb-4">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-6">
+                        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Buscar por título o descripción...">
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="important" value="1" id="onlyImportant" {% if only_important %}checked{% endif %}>
+                            <label class="form-check-label" for="onlyImportant">Solo importantes</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 d-flex gap-1">
+                        <button type="submit" class="btn btn-dark w-100">Filtrar</button>
+                        {% if query or only_important %}
+                        <a href="{{ request.path }}" class="btn btn-outline-secondary">Limpiar</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+
+            {% if tasks %}
+            <div class="list-group shadow-sm">
+                {% for task in tasks %}
+                <a class="list-group-item list-group-item-action p-3" href="{% url 'task_detail' task.id %}">
+                    <header class="d-flex justify-content-between align-items-center mb-1">
+                        {% if task.important %}
+                        <h4 class="fw-bold text-success mb-0">{{ task.title }}</h4>
+                        {% else %}
+                        <h4 class="fw-bold mb-0">{{ task.title }}</h4>
+                        {% endif %}
+                        <div>
+                            {% if task.important %}
+                            <span class="badge bg-success">Importante</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Normal</span>
+                            {% endif %}
+                            <span class="badge bg-dark">{{ task.user.username }}</span>
+                        </div>
+                    </header>
+                    <p class="mb-2 text-muted">{{ task.description|default:"Sin descripción" }}</p>
+                    <small class="text-secondary">
+                        Creada: {{ task.created|date:'d/m/Y H:i' }}
+                        {% if task.datecompleted %}
+                        | Completada: <strong>{{ task.datecompleted|date:'d/m/Y H:i' }}</strong>
+                        {% endif %}
+                    </small>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center shadow-sm">
+                No hay tareas para mostrar en esta vista.
+                <a href="{% url 'create_task' %}" class="alert-link">Crear una nueva tarea</a>.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</main>
+{% endblock %}
